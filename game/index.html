@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arusara: 9 Islands, 27 Lighthouses, 6 Tide Routes That Open and Close</title>
+<meta name="description" content="Open-world sailing: 9 islands, 27 lighthouses, 6 tide routes that open and close, floating markets, cargo quests, reefs and whirlpools.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="hero">
+<canvas id="game" aria-label="Peta open world Arusara"></canvas>
+
+<header id="hud" aria-label="Status pelayaran">
+  <div class="brand"><b>ARUSARA</b><span>9 Islands · 27 Lighthouses · 6 Tide Routes</span></div>
+  <div class="pill" id="pillCoins" title="Koin">🪙 <b id="coins">120</b></div>
+  <div class="pill" title="Muatan">📦 <b id="cargo">0/20</b></div>
+  <div class="pill" id="pillHull" title="Lambung perahu">❤️ <b id="hull">100/100</b><span class="hullBar"><i id="hullFill"></i></span></div>
+  <div class="pill gold" title="Mercusuar menyala">🗼 <b id="lights">0/27</b></div>
+  <div class="pill" title="Level kapten">⭐ Lv <b id="level">1</b></div>
+  <div class="pill" id="pillDay">☀️ Hari <b id="day">1</b> · <b id="clock">08:00</b></div>
+  <div class="pill" id="pillWeather">🌤️ Cerah</div>
+  <div class="pill tide" id="pillTide">🌊 <b id="tideState">PASANG</b> <span id="tideCount">6/6 TIDE ROUTES OPEN</span><small id="tideNext">surut dalam 0:35</small></div>
+</header>
+
+<section id="cover" aria-label="Judul">
+  <h1>ARUSARA</h1>
+  <p class="sub">9 ISLANDS · 27 LIGHTHOUSES<br>6 TIDE ROUTES THAT OPEN AND CLOSE</p>
+  <div id="coverTide" aria-label="Counter rute pasang surut">
+    <b id="coverTideCount">6/6</b>
+    <span><strong id="coverTideLabel">TIDE ROUTES OPEN</strong><small id="coverTideNext">low tide closes them in 0:35</small></span>
+  </div>
+  <p class="tag">High tide opens the way. Low tide closes it.<br>Pasang membuka jalan — surut menutupnya. Hindari karang &amp; pusaran!</p>
+  <p class="keys">WASD / panah / klik laut untuk berlayar · <b>E</b> pasar · <b>Q</b> quest · <b>R</b> repair di pelabuhan</p>
+  <button id="btnStart">⛵ Mulai Berlayar</button>
+</section>
+
+<aside id="questCard" aria-label="Quest aktif">
+  <div class="qhead"><span>🧭 QUEST ANTAR BARANG</span><b id="questReward">+45 🪙</b></div>
+  <p id="questText">Ambil Rempah di Arunika → antar ke Fajar</p>
+  <p id="questDist">📍 penanda emas di peta · 0 m</p>
+  <button id="btnQuest">Terima Quest (Q)</button>
+</aside>
+
+<aside id="mapBox" aria-label="Peta dunia">
+  <div class="mapHead"><span>🗺️ PETA DUNIA ARUSARA · 3400×2300</span><span id="mapPos">Arunika</span></div>
+  <canvas id="minimap" width="528" height="358"></canvas>
+  <div class="mapLegend"><i class="dot me"></i>perahu <i class="dot q"></i>quest <i class="dot l"></i>mercusuar <span class="dash"></span>rute dangkal <b class="lgReef">▲ karang</b> <b class="lgPool">🌀 pusaran</b></div>
+</aside>
+
+<div id="toast" role="status"></div>
+<div id="dangerBanner" role="alert" hidden></div>
+<div id="festivalBanner" hidden>
+  <b>🏆 27/27 LIGHTHOUSES LIT!</b>
+  <span>Festival Mercusuar Arusara — gelar baru: <strong>Kapten Cahaya Arusara</strong> · +300 🪙</span>
+</div>
+<div id="dockHint"></div>
+
+<nav id="toolbar" aria-label="Aksi">
+  <button id="btnMarket">⚓ Pasar Terapung (E)</button>
+  <button id="btnRepair">🔧 Repair Lambung (R)</button>
+  <button id="btnSound">🔇 Suara</button>
+  <button id="btnSave">💾 Tersimpan</button>
+  <button id="btnReset">↺ Ulang</button>
+  <span id="controlsHint">WASD/panah gerak · klik = tujuan · Shift = layar penuh · R = repair</span>
+</nav>
+
+<section id="market" hidden aria-label="Pasar terapung">
+  <div class="mHead">
+    <div><h2>⚓ Pasar Terapung <span id="marketIsland">Arunika</span></h2>
+    <p id="marketSub">Harga hari ini pasti · ramalan besok persis (seed dunia tetap)</p></div>
+    <button id="btnCloseMarket" aria-label="Tutup pasar">✕</button>
+  </div>
+  <div id="repairRow">
+    <span id="repairText">🔧 Lambung 100/100 — utuh</span>
+    <button id="btnRepairMarket">Repair</button>
+  </div>
+  <div id="marketRows"></div>
+  <h3>📈 Ramalan harga besok — semua pulau (komoditas terpilih: <span id="fcName">Rempah</span>)</h3>
+  <div id="forecast"></div>
+  <p class="mFoot" id="marketFoot"></p>
+</section>
+
+<script src="js/world.js"></script>
+<script src="js/tide.js"></script>
+<script src="js/trade.js"></script>
+<script src="js/quest.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw-land.js"></script>
+<script src="js/draw-actors.js"></script>
+<script src="js/render.js"></script>
+<script src="js/minimap.js"></script>
+<script src="js/state.js"></script>
+<script src="js/hazard.js"></script>
+<script src="js/questplay.js"></script>
+<script src="js/market.js"></script>
+<script src="js/physics.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/input.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

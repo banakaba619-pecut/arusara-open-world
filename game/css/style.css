@@ -1,0 +1,126 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#06283d;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:#fff}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:7px 13px;background:linear-gradient(180deg,#ffb340,#f28c13);color:#3a1e00;font-weight:800;box-shadow:0 2px 8px #0007}
+button:hover{filter:brightness(1.08)} button:active{transform:translateY(1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+/* ---------- HUD atas ---------- */
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;align-items:stretch;padding:7px 9px;pointer-events:none;z-index:5;flex-wrap:nowrap}
+.brand{background:linear-gradient(135deg,#073b57ee,#0a5a74ee);border:1px solid #7fd4e866;border-radius:12px;padding:4px 11px;line-height:1.05;white-space:nowrap}
+.brand b{font-size:19px;letter-spacing:3px;color:#ffe9a8;text-shadow:0 2px 0 #0008}
+.brand span{display:block;font-size:9px;letter-spacing:.4px;color:#bfeaf5;font-weight:700}
+.pill{background:#06283dd9;border:1px solid #7fd4e855;border-radius:12px;padding:6px 9px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px;backdrop-filter:blur(3px);white-space:nowrap}
+.pill b{color:#ffe9a8;font-size:15px}
+.pill.gold{border-color:#ffd34d99}.pill.gold b{color:#ffd34d}
+#pillHull{border-color:#ff8fa366}#pillHull b{color:#ffb3c1}
+#pillHull.hurt{border-color:#ff3b30;background:#5c0d0dd9}#pillHull.hurt b{color:#fff}
+.hullBar{width:44px;height:9px;border-radius:99px;background:#ffffff2b;overflow:hidden;display:inline-block}
+.hullBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5d5d,#ffb340 55%,#3ddc84);border-radius:99px;transition:width .25s}
+.pill.tide{margin-left:auto;background:linear-gradient(135deg,#065a7add,#0a7d8fdd);border-color:#5eead4aa;font-size:12.5px;flex-wrap:wrap;align-content:center}
+.pill.tide b{font-size:16px;letter-spacing:.6px}
+#tideCount{font-weight:900;color:#a7f3d0;font-size:14px}
+.pill.tide small{width:100%;font-size:10.5px;color:#c9f7ee;font-weight:700}
+.pill.tide.low{background:linear-gradient(135deg,#7a3b06dd,#a85a0add);border-color:#ffb340aa}
+.pill.tide.low #tideCount{color:#ffe1b3}
+/* ---------- Cover hero: skala dunia + counter raksasa ---------- */
+#cover{position:fixed;left:22px;top:74px;z-index:6;width:548px;max-width:47vw;padding:16px 24px 15px;border-radius:20px;
+ background:linear-gradient(160deg,#04263ad9,#07506ad9);border:1px solid #8fe3f266;box-shadow:0 14px 44px #000a;backdrop-filter:blur(4px)}
+#cover h1{font-size:72px;letter-spacing:7px;line-height:.95;color:#fff3c4;text-shadow:0 4px 0 #b25e00,0 9px 26px #000c}
+#cover .sub{font-size:19px;font-weight:900;letter-spacing:1.6px;line-height:1.35;color:#7ef0d4;margin:7px 0 10px}
+#coverTide{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#065a4add,#0a7d5fdd);
+ border:2px solid #5eead4;border-radius:16px;padding:6px 18px 8px;margin:0 0 11px;box-shadow:0 6px 22px #0008}
+#coverTide.low{background:linear-gradient(135deg,#7a3b06e6,#a85a0ae6);border-color:#ffb340}
+#coverTideCount{font-size:88px;font-weight:900;line-height:1;color:#fff;text-shadow:0 4px 0 #0009;letter-spacing:1px}
+#coverTide span{display:flex;flex-direction:column;gap:2px}
+#coverTideLabel{font-size:29px;font-weight:900;letter-spacing:1.2px;line-height:1.08;color:#d9fff2}
+#coverTide.low #coverTideLabel{color:#ffe9c4}
+#coverTideNext{font-size:14.5px;font-weight:800;color:#c9f7ee}
+#cover .tag{font-size:16px;line-height:1.45;color:#eaf7fb;font-weight:600}
+#cover .keys{font-size:12.5px;color:#bfeaf5;margin:9px 0 11px}
+#btnStart{font-size:17px;padding:11px 22px;border-radius:13px}
+#cover.gone{opacity:0;pointer-events:none;transform:translateY(-14px);transition:.45s}
+/* ---------- Quest + peta ---------- */
+#questCard{position:fixed;left:12px;bottom:52px;z-index:5;width:292px;background:#04263ad9;border:1px solid #ffd34d77;border-radius:14px;padding:10px 13px;backdrop-filter:blur(3px)}
+.qhead{display:flex;justify-content:space-between;font-size:11.5px;font-weight:900;letter-spacing:1px;color:#ffd34d}
+#questText{font-size:15.5px;font-weight:800;line-height:1.35;margin:5px 0 3px}
+#questDist{font-size:12px;color:#bfeaf5;font-weight:700;margin-bottom:8px}
+#btnQuest{width:100%;padding:8px}
+#mapBox{position:fixed;right:12px;bottom:52px;z-index:5;width:286px;background:#04263ad9;border:1px solid #7fd4e866;border-radius:14px;padding:8px 10px 6px;backdrop-filter:blur(3px);transition:all .4s}
+.mapHead{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:900;letter-spacing:1px;color:#aee9f7;margin-bottom:5px;white-space:nowrap}
+.mapHead #mapPos{color:#ffe9a8;letter-spacing:0}
+#minimap{display:block;width:264px;height:auto;border-radius:9px;background:#0a4a6b;transition:width .4s}
+.mapLegend{font-size:10.5px;color:#cfeef7;font-weight:700;margin-top:5px;display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.me{background:#fff;border:2px solid #f28c13}
+.dot.q{background:#ffd34d}.dot.l{background:#ff5d5d}.dash{width:16px;border-top:3px dashed #5eead4;display:inline-block}
+.lgReef{color:#ff9db0}.lgPool{color:#c4b5fd}
+/* hero: peta dunia besar berlabel di frame pertama */
+body.hero #mapBox{right:22px;top:74px;bottom:auto;width:min(540px,46vw);padding:11px 13px 9px;border-color:#ffd34d88;box-shadow:0 14px 44px #000a}
+body.hero #minimap{width:min(512px,44vw)}
+body.hero .mapHead{font-size:14px}
+body.hero .mapLegend{font-size:12.5px}
+/* ---------- Toolbar / toast / banner ---------- */
+#toolbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:7px;align-items:center;padding:8px 10px;background:linear-gradient(0deg,#031c2cdd,#031c2c00)}
+#toolbar button{background:#0a4a6bee;color:#dff4fb;border:1px solid #7fd4e866;box-shadow:none;font-size:13px}
+#toolbar button:hover{background:#0d618c}
+#btnRepair.need{background:#7a1d1dee;border-color:#ff8fa3;color:#ffe1e6}
+#controlsHint{font-size:12px;color:#cfeef7;font-weight:700;text-shadow:0 1px 3px #000}
+#toast{position:fixed;top:86px;left:50%;transform:translate(-50%,-16px);z-index:9;background:linear-gradient(180deg,#fff3c4,#ffd34d);color:#4a2a00;
+ font-weight:900;font-size:16px;padding:11px 22px;border-radius:14px;box-shadow:0 10px 30px #0009;opacity:0;pointer-events:none;transition:.3s;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#dangerBanner{position:fixed;top:138px;left:50%;transform:translateX(-50%);z-index:9;white-space:nowrap;
+ background:linear-gradient(180deg,#d92c2cee,#8f1414ee);border:2px solid #ffd34d;color:#fff;
+ font-weight:900;font-size:21px;letter-spacing:.4px;padding:10px 24px;border-radius:14px;box-shadow:0 10px 30px #000a;text-shadow:0 2px 0 #0008}
+#festivalBanner{position:fixed;top:15%;left:50%;transform:translateX(-50%);z-index:9;text-align:center;white-space:nowrap;
+ background:linear-gradient(160deg,#3b2a06e6,#7a5206e6);border:3px solid #ffd34d;border-radius:20px;
+ padding:16px 38px 14px;box-shadow:0 16px 50px #000b}
+#festivalBanner b{display:block;font-size:52px;font-weight:900;letter-spacing:1.5px;color:#ffe66d;text-shadow:0 4px 0 #7a3b00,0 8px 24px #000}
+#festivalBanner span{font-size:18px;font-weight:800;color:#fff3c4}
+#festivalBanner strong{color:#7ef0d4}
+#dockHint{position:fixed;bottom:118px;left:50%;transform:translateX(-50%);z-index:5;background:#04263ad9;border:1px solid #7ef0d488;
+ padding:7px 16px;border-radius:999px;font-weight:800;font-size:13.5px;display:none;white-space:nowrap}
+/* ---------- Pasar ---------- */
+#market{position:fixed;z-index:8;right:14px;top:70px;width:560px;max-width:94vw;max-height:calc(100vh - 126px);overflow:auto;
+ background:linear-gradient(165deg,#05314bee,#074a63f2);border:1px solid #ffd34d88;border-radius:18px;padding:12px 16px;box-shadow:0 18px 50px #000b}
+.mHead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+#market h2{font-size:23px;color:#ffe9a8}
+#marketSub{font-size:12px;color:#bfeaf5;font-weight:700;margin:2px 0 10px}
+#btnCloseMarket{background:#0a4a6b;color:#fff;padding:5px 11px}
+#repairRow{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ff5d5d22;border:1px solid #ff8fa388;
+ border-radius:11px;padding:6px 12px;margin-bottom:7px;font-weight:900;font-size:14.5px}
+#repairRow.ok{background:#3ddc8422;border-color:#3ddc8488}
+#btnRepairMarket{background:linear-gradient(180deg,#ff8fa3,#e0455a);color:#fff;padding:7px 16px}
+.mrow{display:grid;grid-template-columns:34px 1fr auto auto auto auto;gap:8px;align-items:center;padding:4px 9px;border-radius:11px;background:#ffffff14;margin-bottom:5px;cursor:pointer;border:1px solid transparent}
+.mrow.sel{border-color:#ffd34d;background:#ffd34d22}
+.mrow .ic{font-size:22px}.mrow .nm{font-weight:900;font-size:15px}.mrow .nm small{display:block;color:#bfeaf5;font-size:11px;font-weight:700}
+.mrow .pr{font-weight:900;color:#ffe9a8;font-size:16px;text-align:right}.mrow .pr small{display:block;font-size:10.5px;color:#9fd8ea}
+.mrow button{padding:6px 11px;font-size:13px}.mrow .sell{background:linear-gradient(180deg,#5eead4,#14b8a6);color:#04332c}
+#market h3{font-size:13.5px;color:#7ef0d4;margin:12px 0 7px}
+#forecast{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fc{background:#ffffff12;border-radius:10px;padding:4px 9px;font-size:12.5px;font-weight:700}
+.fc b{color:#ffe9a8;float:right}.fc.best{outline:2px solid #5eead4;background:#14b8a633}
+.fc small{display:block;color:#9fd8ea;font-weight:700}
+.mFoot{font-size:12px;color:#cfeef7;font-weight:700;margin-top:10px;line-height:1.5}
+@media (max-width:1100px){.brand span{display:none}#pillWeather{display:none}#controlsHint{display:none}}
+@media (max-width:900px){
+ #hud{flex-wrap:wrap}
+ #cover{left:8px;top:112px;padding:10px 14px;width:396px;max-width:52vw}
+ #cover h1{font-size:37px;letter-spacing:4px}#cover .sub{font-size:12.5px;margin:4px 0 7px}
+ #coverTide{gap:10px;padding:4px 12px 6px;margin-bottom:8px}
+ #coverTideCount{font-size:56px}#coverTideLabel{font-size:19px}#coverTideNext{font-size:11.5px}
+ #cover .tag{display:none}#cover .keys{display:none}
+ #btnStart{font-size:14px;padding:8px 16px}
+ body.hero #mapBox{right:8px;top:112px;width:318px;padding:7px 8px 5px}
+ body.hero #minimap{width:300px}
+ body.hero .mapHead{font-size:10px}body.hero .mapLegend{font-size:10px}
+ body.hero #questCard{display:none}
+ #questCard{width:216px;bottom:50px;padding:8px 10px}#questText{font-size:13.5px}
+ #mapBox{transform:scale(.66);transform-origin:bottom right;bottom:42px;right:6px}
+ body.hero #mapBox{transform:none}
+ .pill{font-size:11.5px;padding:4px 7px}.pill b{font-size:13px}.hullBar{width:30px}
+ .brand b{font-size:15px}
+ #toolbar button{font-size:11.5px;padding:5px 8px}
+ #market{top:112px}
+ #dangerBanner{font-size:14px;top:112px;padding:7px 14px;max-width:96vw;white-space:normal;text-align:center}
+ #festivalBanner{padding:10px 18px;max-width:96vw;white-space:normal}
+ #festivalBanner b{font-size:30px}#festivalBanner span{font-size:13.5px}
+}
