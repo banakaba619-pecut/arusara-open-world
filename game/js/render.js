@@ -1,6 +1,5 @@
-/* Render dunia: laut, rute pasang surut, pulau, bahaya, cuaca. */
-'use strict';
-ARU.render = function (ctx, S, W, H) {
+
+'use strict';ARU.render=function(ctx,S,W,H){
   const D = ARU.draw, cam = S.cam, t = S.t, dark = S.dayInfo.dark;
   const sea = ctx.createLinearGradient(0, 0, 0, H);
   if (dark > 0.55) { sea.addColorStop(0, '#062a4d'); sea.addColorStop(1, '#03182e'); }
@@ -12,7 +11,6 @@ ARU.render = function (ctx, S, W, H) {
   const vx0 = cam.x - W / cam.scale / 2 - 90, vx1 = cam.x + W / cam.scale / 2 + 90;
   const vy0 = cam.y - H / cam.scale / 2 - 90, vy1 = cam.y + H / cam.scale / 2 + 90;
   const inView = (x, y, m) => x > vx0 - m && x < vx1 + m && y > vy0 - m && y < vy1 + m;
-  /* ombak animasi */
   ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
   for (let gx = Math.floor(vx0 / 150) * 150; gx < vx1; gx += 150)
     for (let gy = Math.floor(vy0 / 120) * 120; gy < vy1; gy += 120) {
@@ -20,7 +18,6 @@ ARU.render = function (ctx, S, W, H) {
       ctx.beginPath(); ctx.arc(gx + ((gy / 120) % 2) * 70 + ph, gy, 21, Math.PI * 1.12, Math.PI * 1.72); ctx.stroke();
       ctx.beginPath(); ctx.arc(gx + 44 + ph, gy + 34, 14, Math.PI * 1.12, Math.PI * 1.72); ctx.stroke();
     }
-  /* rute laut dalam */
   ctx.strokeStyle = 'rgba(190,240,255,.34)'; ctx.lineWidth = 3; ctx.setLineDash([3, 15]);
   for (const [a, b] of ARU.DEEP_ROUTES) {
     const A = ARU.islandById(a), B = ARU.islandById(b);
@@ -28,14 +25,13 @@ ARU.render = function (ctx, S, W, H) {
     ctx.quadraticCurveTo((A.x + B.x) / 2, (A.y + B.y) / 2 - 70, B.x, B.y); ctx.stroke();
   }
   ctx.setLineDash([]);
-  /* RUTE DANGKAL signature pasang surut */
   for (const s of ARU.SHALLOWS) {
     const open = S.tide.open;
     if (open) {
       ctx.strokeStyle = 'rgba(94,234,212,.95)'; ctx.lineWidth = 7; ctx.setLineDash([16, 12]);
       ctx.lineDashOffset = -t * 46;
       ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); ctx.setLineDash([]);
-    } else { /* gundukan pasir menutup rute */
+    } else { 
       const n = 11, ang = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
       for (let i = 0; i <= n; i++) {
         const f = i / n, x = s.x1 + (s.x2 - s.x1) * f, y = s.y1 + (s.y2 - s.y1) * f;
@@ -55,16 +51,13 @@ ARU.render = function (ctx, S, W, H) {
       D.warnLabel(ctx, mx, my - 34, open ? '〰 RUTE DANGKAL TERBUKA' : '⛔ SURUT — RUTE TERTUTUP',
         open ? 'rgba(4,80,66,.88)' : 'rgba(110,52,4,.9)', open ? '#a7f3d0' : '#ffe1b3');
   }
-  /* karang dekorasi kecil */
   for (const r of ARU.ROCKS) {
     if (!inView(r.x, r.y, 0)) continue;
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(r.x, r.y + 4, r.s * 1.5, r.s * 0.55, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#66787f'; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.s, r.s * 0.62, 0.4, 0, 7); ctx.fill();
   }
-  /* BAHAYA: pusaran + karang */
   for (const p of ARU.WHIRLPOOLS) if (inView(p.x, p.y, 190)) D.whirlpoolDraw(ctx, p, t);
   for (const r of ARU.REEFS) if (inView(r.x, r.y, 150)) D.reefDraw(ctx, r, t);
-  /* pulau */
   for (const isl of ARU.ISLANDS) {
     if (!inView(isl.x, isl.y, 360)) continue;
     const pts = ARU.blob(isl);
@@ -90,7 +83,6 @@ ARU.render = function (ctx, S, W, H) {
   }
   for (const L of ARU.LIGHTHOUSES)
     if (inView(L.x, L.y, 260)) D.lighthouseDraw(ctx, L, S.lit.has(L.id), t, dark);
-  /* garis quest + penanda emas */
   if (S.quest && S.quest.stage !== 'offer') {
     const tgt = ARU.islandById(S.quest.stage === 'pickup' ? S.quest.from : S.quest.to);
     ctx.strokeStyle = 'rgba(255,211,77,.9)'; ctx.lineWidth = 4; ctx.setLineDash([14, 11]); ctx.lineDashOffset = -t * 52;
@@ -112,15 +104,19 @@ ARU.render = function (ctx, S, W, H) {
     ctx.beginPath(); ctx.ellipse(w.x, w.y, w.r, w.r * 0.42, 0, 0, 7); ctx.fill();
   }
   for (const n of S.npcs) D.boatDraw(ctx, n, t + n.phase, false, n.sail);
-  D.boatDraw(ctx, S.boat, t, true, null, S.hull);
-  /* nama + gelar kapten */
-  ctx.save(); ctx.textAlign = 'center'; ctx.font = '900 16px "Segoe UI",system-ui,sans-serif';
-  const nm = (S.title ? '🏆 ' + S.title : '⛵ Kapten') + ' · Lv ' + S.level + ' · ❤️ ' + Math.round(S.hull);
-  const w = ctx.measureText(nm).width + 20;
-  ctx.fillStyle = S.hull < 35 ? 'rgba(120,16,16,.88)' : 'rgba(4,42,64,.8)';
-  ctx.beginPath(); ctx.roundRect(S.boat.x - w / 2, S.boat.y - 108, w, 27, 9); ctx.fill();
-  ctx.fillStyle = '#ffe9a8'; ctx.fillText(nm, S.boat.x, S.boat.y - 89); ctx.restore();
-  /* burung */
+  const heroScale = !S.started ? 2.45 : 1.38;
+  D.boatDraw(ctx, S.boat, t, true, null, S.hull, heroScale);
+  if (S.mode!=='sail') ARU.captainDraw(ctx,S.captain,t,S.mode==='glide'?2:1.7);
+  const actor = S.mode === 'sail' ? S.boat : S.captain;
+  const labelY = actor.y - (S.mode==='glide'?178:S.mode==='walk'?118:108*heroScale+18);
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = '900 17px "Segoe UI",system-ui,sans-serif';
+  const nm=(S.mode==='glide'?'🪁 GLIDING · stamina '+Math.round(S.captain.stamina):S.mode==='walk'?'🚶 ON FOOT':'⛵ SAILING')+' · '+
+    (S.title ? '🏆 ' + S.title : 'Kapten') + ' · Lv ' + S.level + ' · 🗼 ' + S.lit.size + '/27';
+  const w = ctx.measureText(nm).width + 22;
+  ctx.fillStyle = 'rgba(4,42,64,.88)';
+  ctx.beginPath(); ctx.roundRect(actor.x - w / 2, labelY, w, 29, 10); ctx.fill();
+  ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ffe9a8'; ctx.fillText(nm, actor.x, labelY + 20); ctx.restore();
   ctx.strokeStyle = dark > 0.5 ? 'rgba(200,225,255,.8)' : 'rgba(20,50,70,.75)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
   for (const b of S.birds) {
     const flap = Math.sin(t * 9 + b.phase) * 6;

@@ -15,8 +15,8 @@ function refreshHud() {
   const tide = S.tide;
   $('tideState').textContent = tide.phase + ' ' + tide.meters + ' m';
   $('tideCount').textContent = tide.openCount + '/' + tide.total + (tide.open ? ' TIDE ROUTES OPEN' : ' TIDE ROUTES CLOSED');
-  $('tideNext').textContent = '⏭ ' + tide.nextWhat + ' dalam ' + ARU.fmtClock(tide.nextIn) +
-    ' · lalu ' + tide.forecast[1].what + ' +' + ARU.fmtClock(tide.forecast[1].inSec);
+  $('tideNext').textContent = '⏭ ' + tide.nextWhat + ' ' + ARU.fmtClock(tide.nextIn) +
+    ' · lalu +' + ARU.fmtClock(tide.forecast[1].inSec);
   $('pillTide').classList.toggle('low', !tide.open);
   /* counter RAKSASA di cover hero (terbaca thumbnail 253px) */
   $('coverTideCount').textContent = tide.openCount + '/' + tide.total;
@@ -25,6 +25,33 @@ function refreshHud() {
     ARU.fmtClock(tide.forecast.find(f => f.what.includes('TERBUKA') || f.what.includes('TERTUTUP')).inSec) +
     ' · ' + tide.phase + ' ' + tide.meters + ' m';
   $('coverTide').classList.toggle('low', !tide.open);
+  /* counter mercusuar raksasa + 27 titik data (Tufte: label langsung) */
+  $('coverLightCount').textContent = S.lit.size + '/27';
+  $('coverLightNext').textContent = S.lit.size >= 27
+    ? 'festival! gelar Kapten Cahaya Arusara'
+    : (27 - S.lit.size) + ' to go · festival at 27/27';
+  const dots = $('lightDots');
+  if (dots.childElementCount !== 27)
+    for (let i = 0; i < 27; i++) dots.appendChild(document.createElement('i'));
+  [...dots.children].forEach((el, i) => el.classList.toggle('on', i < S.lit.size));
+  /* forecast eksak dua kejadian rute: tutup lalu buka (atau sebaliknya) */
+  const routeEvents = tide.forecast.filter(f => f.what.includes('TERBUKA') || f.what.includes('TERTUTUP'));
+  const first = routeEvents[0], second = routeEvents[1];
+  $('tideForecastExact').textContent = first
+    ? (tide.open ? 'closes ' : 'opens ') + ARU.fmtClock(first.inSec) +
+      (second ? ' · then ' + (tide.open ? 'opens +' : 'closes +') + ARU.fmtClock(second.inSec) : '')
+    : '';
+  /* moda jelajah eksplisit di HUD + tombol toolbar */
+  $('pillMode').innerHTML = S.mode === 'glide' ? '🪁 <b>GLIDING</b> ' + Math.round(S.captain.stamina)
+    : S.mode === 'walk' ? '🚶 <b>ON FOOT</b>' : '⛵ <b>SAILING</b>';
+  $('pillMode').classList.toggle('walk', S.mode !== 'sail');
+  $('btnWalk').textContent = S.mode === 'glide' ? '🪁 Mendarat (G)'
+    : S.mode === 'walk' ? '⛵ Naik Perahu (F) · 🪁 Glide (G)' : '🚶 Turun ke Darat (F)';
+  const spd = S.mode === 'glide' ? 115 : S.mode === 'walk' ? (S.captain.moving ? 48 : 0)
+    : Math.round(Math.hypot(S.boat.vx, S.boat.vy) / 4 * 3.6);
+  const dirs = ['→ E', '↘ SE', '↓ S', '↙ SW', '← W', '↖ NW', '↑ N', '↗ NE'];
+  const ang = S.mode === 'sail' ? S.boat.ang : S.captain.ang;
+  $('pillSpeed').innerHTML = '🧭 <b>' + spd + ' km/h</b> ' + dirs[Math.round(((ang % 6.283) + 6.283) % 6.283 / 0.785) % 8];
   /* banner bahaya */
   const db = $('dangerBanner');
   if (S.dangerText && S.started) { db.hidden = false; db.textContent = S.dangerText; }
@@ -47,7 +74,10 @@ function refreshHud() {
   const hint = $('dockHint');
   if (S.nearIsland && !S.marketOpen && S.started) {
     hint.style.display = 'block';
-    hint.textContent = '⚓ Sandar di ' + S.nearIsland.name + ' — E Pasar Terapung' +
-      (need > 0 ? ' · R Repair lambung −' + Math.min(need, S.coins) + ' 🪙' : '');
+    hint.textContent = S.mode === 'glide' ? '🪁 GLIDING di atas ' + S.nearIsland.name + ' — G mendarat · stamina ' + Math.round(S.captain.stamina) + '/100'
+      : S.mode === 'walk'
+      ? '🚶 Berjalan di ' + S.nearIsland.name + ' — WASD jalan · E Pasar · F naik perahu di pantai'
+      : '⚓ Sandar di ' + S.nearIsland.name + ' — F turun berjalan · E Pasar Terapung' +
+        (need > 0 ? ' · R Repair lambung −' + Math.min(need, S.coins) + ' 🪙' : '');
   } else hint.style.display = 'none';
 }

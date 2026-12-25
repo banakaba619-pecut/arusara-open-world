@@ -11,6 +11,8 @@ const S = {
   title: '', festivalDone: false, festivalUntil: 0, fw: [], fwNext: 0,
   lit: new Set(), quest: ARU.firstQuest(), questIndex: 0,
   boat: { x: 880, y: 1510, vx: 0, vy: 0, ang: -0.5 },
+  mode: 'sail', /* 'sail' berlayar | 'walk' jalan kaki di pulau (F) */
+  captain: { x: 700, y: 1560, ang: 0, island: null, moving: false, walkPhase: 0, stamina: 100 }, atlasOpen: false,
   cam: { x: 880, y: 1510, scale: 1 }, target: null, wake: [],
   npcs: [], birds: [], keys: {}, nearIsland: null, selGood: 'rempah',
   marketOpen: false, started: false, viewW: innerWidth, viewH: innerHeight,
@@ -42,6 +44,7 @@ function save(show) {
       quest: S.quest, questIndex: S.questIndex, t: S.t,
       hull: Math.round(S.hull), title: S.title, festivalDone: S.festivalDone,
       boat: { x: S.boat.x, y: S.boat.y },
+      mode: S.mode, captain: { x: S.captain.x, y: S.captain.y, island: S.captain.island, stamina: Math.round(S.captain.stamina) },
     }));
     $('btnSave').textContent = '💾 Tersimpan · Lv ' + S.level + ' · 🗼 ' + S.lit.size + '/27';
     if (show) toast('💾 Progress tersimpan — Lv ' + S.level + ', ' + S.coins + ' koin, mercusuar ' + S.lit.size + '/27, lambung ' + Math.round(S.hull) + '/100');
@@ -57,6 +60,11 @@ function load() {
     S.hull = d.hull === undefined ? 100 : d.hull;
     S.title = d.title || ''; S.festivalDone = !!d.festivalDone;
     if (d.boat) { S.boat.x = d.boat.x; S.boat.y = d.boat.y; S.cam.x = d.boat.x; S.cam.y = d.boat.y; }
+    if ((d.mode === 'walk' || d.mode === 'glide') && d.captain) {
+      S.mode = d.mode; S.captain.stamina = d.captain.stamina === undefined ? 100 : d.captain.stamina;
+      S.captain.x = d.captain.x; S.captain.y = d.captain.y; S.captain.island = d.captain.island;
+      S.cam.x = d.captain.x; S.cam.y = d.captain.y;
+    }
     return true;
   } catch (e) { return false; }
 }

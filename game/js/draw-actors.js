@@ -30,8 +30,9 @@ function lighthouseDraw(ctx, L, lit, t, dark) {
   }
   ctx.restore();
 }
-function boatDraw(ctx, b, t, isPlayer, sailColor, hull) {
+function boatDraw(ctx, b, t, isPlayer, sailColor, hull, scale) {
   ctx.save(); ctx.translate(b.x, b.y);
+  if (scale) ctx.scale(scale, scale);
   const bob = Math.sin(t * 2.2 + b.x * 0.01) * 2.4;
   ctx.translate(0, bob);
   ctx.rotate(Math.sin(t * 1.7 + b.y * 0.01) * 0.035 + (isPlayer && hull !== undefined && hull < 35 ? 0.09 : 0));

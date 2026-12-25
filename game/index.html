@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Arusara: 9 Islands, 27 Lighthouses, 6 Tide Routes That Open and Close</title>
-<meta name="description" content="Open-world sailing: 9 islands, 27 lighthouses, 6 tide routes that open and close, floating markets, cargo quests, reefs and whirlpools.">
+<title>Arusara: Walk, Sail &amp; Glide 9 Islands — 27 Lighthouses, 6 Tide Routes, 54 Market Forecasts</title>
+<meta name="description" content="Open world on foot, by boat and by kite-glide: 9 islands, 27 lighthouses, 6 tide routes that open and close, 54 market forecasts, 12 reefs, atlas with 3-route planner.">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="hero">
 <canvas id="game" aria-label="Peta open world Arusara"></canvas>
 
 <header id="hud" aria-label="Status pelayaran">
-  <div class="brand"><b>ARUSARA</b><span>9 Islands · 27 Lighthouses · 6 Tide Routes</span></div>
+  <div class="brand"><b>ARUSARA</b><span>Walk · Sail · Glide · Light 27</span></div>
+  <div class="pill mode" id="pillMode">⛵ <b>SAILING</b></div>
   <div class="pill" id="pillCoins" title="Koin">🪙 <b id="coins">120</b></div>
   <div class="pill" title="Muatan">📦 <b id="cargo">0/20</b></div>
   <div class="pill" id="pillHull" title="Lambung perahu">❤️ <b id="hull">100/100</b><span class="hullBar"><i id="hullFill"></i></span></div>
@@ -19,19 +20,36 @@
   <div class="pill" title="Level kapten">⭐ Lv <b id="level">1</b></div>
   <div class="pill" id="pillDay">☀️ Hari <b id="day">1</b> · <b id="clock">08:00</b></div>
   <div class="pill" id="pillWeather">🌤️ Cerah</div>
+  <div class="pill" id="pillSpeed">🧭 <b>0 km/h</b> → E</div>
   <div class="pill tide" id="pillTide">🌊 <b id="tideState">PASANG</b> <span id="tideCount">6/6 TIDE ROUTES OPEN</span><small id="tideNext">surut dalam 0:35</small></div>
 </header>
 
 <section id="cover" aria-label="Judul">
   <h1>ARUSARA</h1>
-  <p class="sub">9 ISLANDS · 27 LIGHTHOUSES<br>6 TIDE ROUTES THAT OPEN AND CLOSE</p>
-  <div id="coverTide" aria-label="Counter rute pasang surut">
-    <b id="coverTideCount">6/6</b>
-    <span><strong id="coverTideLabel">TIDE ROUTES OPEN</strong><small id="coverTideNext">low tide closes them in 0:35</small></span>
+  <p class="sub">🚶 WALK · ⛵ SAIL · 🪁 GLIDE — 9 ISLANDS<br>🗼 LIGHT 27 LIGHTHOUSES</p>
+  <p class="scaleStrip">6 tide routes · 54 market forecasts · 12 reefs · 3 whirlpools · atlas + 3-route planner (M)</p>
+  <div id="coverCounters">
+    <div id="coverTide" aria-label="Counter rute pasang surut">
+      <b id="coverTideCount">6/6</b>
+      <span><strong id="coverTideLabel">TIDE ROUTES OPEN</strong><small id="coverTideNext">low tide closes them in 0:35</small></span>
+    </div>
+    <div id="coverLights" aria-label="Counter mercusuar">
+      <b id="coverLightCount">3/27</b>
+      <span><strong>LIGHTHOUSES LIT</strong><small id="coverLightNext">24 to go · festival at 27/27</small></span>
+      <div id="lightDots" aria-hidden="true"></div>
+    </div>
   </div>
-  <p class="tag">High tide opens the way. Low tide closes it.<br>Pasang membuka jalan — surut menutupnya. Hindari karang &amp; pusaran!</p>
-  <p class="keys">WASD / panah / klik laut untuk berlayar · <b>E</b> pasar · <b>Q</b> quest · <b>R</b> repair di pelabuhan</p>
-  <button id="btnStart">⛵ Mulai Berlayar</button>
+  <div id="tideCompare" aria-label="Rute pasang surut sebelum dan sesudah">
+    <div class="tidePane open"><strong>HIGH TIDE · 6/6 OPEN</strong>
+      <svg viewBox="0 0 220 54" aria-hidden="true"><circle cx="34" cy="27" r="20" class="isle"/><circle cx="186" cy="27" r="20" class="isle"/><path d="M54 27 H166" class="routeOpen"/><text x="110" y="20">sail through</text></svg>
+    </div>
+    <div class="tideArrow">➜<small id="tideForecastExact">closes 0:37</small></div>
+    <div class="tidePane closed"><strong>LOW TIDE · 0/6 CLOSED</strong>
+      <svg viewBox="0 0 220 54" aria-hidden="true"><circle cx="34" cy="27" r="20" class="isle"/><circle cx="186" cy="27" r="20" class="isle"/><ellipse cx="82" cy="29" rx="25" ry="10" class="sand"/><ellipse cx="126" cy="25" rx="27" ry="11" class="sand"/><ellipse cx="160" cy="30" rx="20" ry="9" class="sand"/><path d="M54 27 H166" class="routeClosed"/><text x="110" y="16">sandbars block</text></svg>
+    </div>
+  </div>
+  <p class="keys"><b>WASD</b> sail/walk/glide · <b>F</b> ashore · <b>G</b> glide · <b>M</b> atlas · <b>E</b> market</p>
+  <button id="btnStart">⛵ Sail — walk ashore (F) — glide (G)</button>
 </section>
 
 <aside id="questCard" aria-label="Quest aktif">
@@ -42,7 +60,7 @@
 </aside>
 
 <aside id="mapBox" aria-label="Peta dunia">
-  <div class="mapHead"><span>🗺️ PETA DUNIA ARUSARA · 3400×2300</span><span id="mapPos">Arunika</span></div>
+  <div class="mapHead"><span>🗺️ PETA DUNIA · 3400×2300</span><span id="mapPos">Arunika</span></div>
   <canvas id="minimap" width="528" height="358"></canvas>
   <div class="mapLegend"><i class="dot me"></i>perahu <i class="dot q"></i>quest <i class="dot l"></i>mercusuar <span class="dash"></span>rute dangkal <b class="lgReef">▲ karang</b> <b class="lgPool">🌀 pusaran</b></div>
 </aside>
@@ -61,8 +79,25 @@
   <button id="btnSound">🔇 Suara</button>
   <button id="btnSave">💾 Tersimpan</button>
   <button id="btnReset">↺ Ulang</button>
-  <span id="controlsHint">WASD/panah gerak · klik = tujuan · Shift = layar penuh · R = repair</span>
+  <button id="btnWalk">🚶 Turun ke Darat (F)</button>
+  <button id="btnAtlas">🗺️ Atlas &amp; Rute (M)</button>
+  <span id="controlsHint">WASD sail/walk/glide · F ashore · G glide · M atlas · klik = tujuan</span>
 </nav>
+
+<section id="atlas" hidden aria-label="Atlas dan progres">
+  <div class="aHead"><span>🗺️ ARUSARA ATLAS &amp; PROGRESS · 3400×2300</span>
+  <button id="btnCloseAtlas">✕ CLOSE (M)</button></div>
+  <div class="aBody">
+    <canvas id="atlasMap" width="528" height="358"></canvas>
+    <div class="aSide">
+      <div class="aRestored"><div id="atlasRing"><b id="atlasPct">0%</b></div>
+        <div><strong>ARCHIPELAGO RESTORED</strong><span id="atlasRank">Rank 1</span></div></div>
+      <div id="atlasTiles"></div>
+    </div>
+  </div>
+  <h3 id="atlasRouteHead">🧭 ROUTE PLANNER</h3>
+  <div id="atlasRoutes"></div>
+</section>
 
 <section id="market" hidden aria-label="Pasar terapung">
   <div class="mHead">
@@ -93,9 +128,11 @@
 <script src="js/hazard.js"></script>
 <script src="js/questplay.js"></script>
 <script src="js/market.js"></script>
+<script src="js/walk.js"></script>
 <script src="js/physics.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/input.js"></script>
+<script src="js/atlas.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/main.js"></script>
 </body>

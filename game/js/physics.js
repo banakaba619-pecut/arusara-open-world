@@ -10,6 +10,23 @@ let blockedToastAt = -99;
 function step(dt) {
   S.t += dt;
   S.tide = ARU.tideAt(S.t); S.dayInfo = ARU.dayAt(S.t); S.weather = ARU.weatherAt(S.t);
+  if (S.mode === 'walk' || S.mode === 'glide') { /* darat/udara: kapten aktif, perahu terparkir */
+    if (S.mode === 'glide') ARU.glideStep(dt); else ARU.walkStep(dt);
+    checkQuestDock();
+    ARU.festivalStep(dt);
+    for (const n of S.npcs) {
+      n.f += n.dir * n.speed * dt;
+      if (n.f > 1) { n.f = 1; n.dir = -1; } if (n.f < 0) { n.f = 0; n.dir = 1; }
+      const A = ARU.islandById(n.a), B = ARU.islandById(n.b), px = n.x, py = n.y;
+      n.x = A.x + (B.x - A.x) * n.f; n.y = A.y + (B.y - A.y) * n.f - Math.sin(n.f * Math.PI) * 80;
+      if (px) n.ang = Math.atan2(n.y - py, n.x - px);
+    }
+    for (const bd of S.birds) {
+      const a = S.t * bd.sp + bd.phase;
+      bd.x = bd.cx + Math.cos(a) * bd.r; bd.y = bd.cy + Math.sin(a) * bd.r * 0.45;
+    }
+    return;
+  }
   const b = S.boat, k = S.keys;
   let ax = (k.d || k.arrowright ? 1 : 0) - (k.a || k.arrowleft ? 1 : 0);
   let ay = (k.s || k.arrowdown ? 1 : 0) - (k.w || k.arrowup ? 1 : 0);
@@ -79,6 +96,8 @@ function step(dt) {
   if (sp > 40 && Math.random() < 0.75) S.wake.push({ x: b.x - Math.cos(b.ang) * 34, y: b.y - Math.sin(b.ang) * 34 + 8, r: 9, life: 1 });
   S.wake = S.wake.filter(w => (w.life -= dt * 0.85) > 0);
   S.wake.forEach(w => w.r += dt * 26);
-  S.cam.x += (b.x - S.cam.x) * Math.min(1, dt * 3.2);
-  S.cam.y += (b.y - S.cam.y) * Math.min(1, dt * 3.2);
+  /* cover hero: perahu digeser ke celah tengah antara panel & peta */
+  const heroOff = !S.started ? Math.min(110, S.viewW * 0.075) / S.cam.scale : 0;
+  S.cam.x += (b.x - heroOff - S.cam.x) * Math.min(1, dt * 3.2);
+  S.cam.y += (b.y - heroOff * 0.3 - S.cam.y) * Math.min(1, dt * 3.2);
 }
