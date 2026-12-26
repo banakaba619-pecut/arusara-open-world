@@ -85,7 +85,7 @@ function boatDraw(ctx, b, t, isPlayer, sailColor, hull, scale) {
   }
 }
 /* Karang perusak lambung: duri koral + buih + label peringatan */
-function reefDraw(ctx, r, t) {
+function reefDraw(ctx, r, t, showLabel = true) {
   ctx.save(); ctx.translate(r.x, r.y);
   ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 + Math.sin(t * 3 + r.x) * 0.22) + ')'; ctx.lineWidth = 3.4;
   ctx.beginPath(); ctx.ellipse(0, 8, r.r + 14, (r.r + 14) * 0.5, 0, 0, 7); ctx.stroke();
@@ -101,7 +101,7 @@ function reefDraw(ctx, r, t) {
     ctx.beginPath(); ctx.moveTo(x + Math.sin(i * 2.7) * 6, 10 - h); ctx.lineTo(x + 13, 10); ctx.lineTo(x + 2, 10); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
-  ARU.draw.warnLabel(ctx, r.x, r.y - r.r - 26, '⚠ KARANG — REEF!', 'rgba(143,20,20,.9)', '#ffe1e6');
+  if (showLabel) ARU.draw.warnLabel(ctx, r.x, r.y - r.r - 26, '⚠ KARANG — REEF!', 'rgba(143,20,20,.9)', '#ffe1e6');
 }
 /* Pusaran penyedot: spiral berputar + label */
 function whirlpoolDraw(ctx, p, t) {

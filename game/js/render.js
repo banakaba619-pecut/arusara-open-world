@@ -47,8 +47,8 @@
       ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); ctx.setLineDash([]);
     }
     const mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;
-    if (inView(mx, my, 170))
-      D.warnLabel(ctx, mx, my - 34, open ? '〰 RUTE DANGKAL TERBUKA' : '⛔ SURUT — RUTE TERTUTUP',
+    if (inView(mx, my, 170) && (!S.cleanCover || s.id === 's2'))
+      D.warnLabel(ctx, mx + (S.cleanCover ? -70 : 0), my + (S.cleanCover ? 118 : -34), open ? '〰 RUTE DANGKAL TERBUKA' : '⛔ SURUT — RUTE TERTUTUP',
         open ? 'rgba(4,80,66,.88)' : 'rgba(110,52,4,.9)', open ? '#a7f3d0' : '#ffe1b3');
   }
   for (const r of ARU.ROCKS) {
@@ -57,7 +57,7 @@
     ctx.fillStyle = '#66787f'; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.s, r.s * 0.62, 0.4, 0, 7); ctx.fill();
   }
   for (const p of ARU.WHIRLPOOLS) if (inView(p.x, p.y, 190)) D.whirlpoolDraw(ctx, p, t);
-  for (const r of ARU.REEFS) if (inView(r.x, r.y, 150)) D.reefDraw(ctx, r, t);
+  for (const r of ARU.REEFS) if (inView(r.x, r.y, 150)) D.reefDraw(ctx, r, t, !S.cleanCover);
   for (const isl of ARU.ISLANDS) {
     if (!inView(isl.x, isl.y, 360)) continue;
     const pts = ARU.blob(isl);

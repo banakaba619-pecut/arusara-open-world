@@ -1,15 +1,16 @@
-/* Staging screenshot deterministik v5: cover, glide, surut, atlas. */
+/* Staging screenshot deterministik v6: in-world full-frame, HUD ramping. */
+  document.body.classList.add('shot');
 'use strict';
 function stage(name) {
-  S.mode = 'sail';
+  S.mode = 'sail'; S.cleanCover = name === 'cover';
   if (name === 'cover') { /* hero: perahu+kapten besar, counter, sebelum-sesudah */
-    S.zoomMul = 1.02;
+    S.zoomMul = 1.28;
     S.t = 8; S.boat.x = 1210; S.boat.y = 1540; S.boat.ang = -0.35;
     S.quest.stage = 'deliver'; S.cargo = { rempah: 3 }; S.coins = 186; S.xp = 120; S.level = 2; S.hull = 100;
     ['L1', 'L2', 'L16'].forEach(id => S.lit.add(id));
     showCover();
   } else if (name === 'glide' || name === 'walk') { /* GLIDING layangan di atas laut Fajar */
-    S.zoomMul = 1.12;
+    S.zoomMul = 1.34;
     S.t = 18;
     S.boat.x = 1325; S.boat.y = 1245; S.boat.ang = 0.5;
     S.captain.x = 1410; S.captain.y = 1145; S.captain.island = 'fajar';
@@ -21,7 +22,7 @@ function stage(name) {
     ARU.LIGHTHOUSES.slice(0, 9).forEach(L => S.lit.add(L.id));
     dismissCover();
   } else if (name === 'hazard' || name === 'tide') { /* surut 0/6 + karang + pusaran */
-    S.zoomMul = 0.92;
+    S.zoomMul = 1.08;
     S.t = 365; /* SURUT, pagi hari ke-3 */
     S.boat.x = 972; S.boat.y = 1432; S.boat.ang = 0.5;
     S.quest = { index: 1, from: 'bara', to: 'fajar', good: 'kopi', qty: 4, reward: 84, stage: 'deliver' };
@@ -54,6 +55,6 @@ function stage(name) {
     ARU.startFestival({ noBonus: true, quiet: true });
   }
   const actor = S.mode === 'sail' ? S.boat : S.captain;
-  S.cam.x = actor.x - (name === 'cover' ? 105 : 0); S.cam.y = actor.y - (name === 'cover' ? 32 : 0);
+  S.cam.x = actor.x - (name === 'cover' ? 190 : 0); S.cam.y = actor.y - (name === 'cover' ? 55 : 0);
   S.tide = ARU.tideAt(S.t); S.dayInfo = ARU.dayAt(S.t); S.weather = ARU.weatherAt(S.t);
 }

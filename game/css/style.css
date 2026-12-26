@@ -187,3 +187,35 @@ body.hero #cover{width:512px}
  #atlas{inset:100px 8px 8px;padding:10px 12px}.aHead{font-size:15px}
  .scaleStrip{font-size:10.5px}
 }
+/* ---------- v6: in-world staging, dunia full-frame, HUD ramping ---------- */
+body.hero #cover{width:384px;max-width:32vw;top:50px;left:18px;padding:0;background:none;border:none;box-shadow:none;backdrop-filter:none}
+body.hero #cover h1{font-size:64px}
+body.hero #cover .sub{font-size:19px;text-shadow:0 2px 8px #000}
+body.hero .scaleStrip,body.hero #tideCompare,body.hero #cover .keys{display:none}
+body.hero #coverCounters{grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+body.hero #coverTide,body.hero #coverLights{padding:4px 10px 5px;gap:8px}
+body.hero #coverTideCount,body.hero #coverLightCount{font-size:44px}
+body.hero #coverTideLabel,body.hero #coverLights strong{font-size:13px}
+body.hero #coverTideNext,body.hero #coverLightNext{font-size:10.5px}
+body.hero #lightDots i{width:8px;height:8px}
+body.hero #btnStart{font-size:16px;padding:10px 18px}
+body.hero #mapBox{width:196px;top:50px;right:14px;padding:6px 8px 4px}
+body.hero #minimap{width:178px}
+body.hero .mapLegend{display:none}
+body.hero .mapHead{font-size:10.5px}
+body.hero #questCard{display:block;width:248px;left:18px;bottom:16px;padding:8px 11px}
+body.hero #questCard button{display:none}
+body.shot #toolbar{display:none}
+body.shot #hud .pill:not(.mode):not(.tide):not(#pillHull):not(.gold):not(#pillSpeed){display:none}
+body.shot:not(.hero) #mapBox{transform:scale(.6);transform-origin:bottom right;bottom:10px;right:8px}
+body.shot:not(.hero) #questCard{width:236px;bottom:12px;left:12px;padding:8px 11px}
+body.shot:not(.hero) #questCard button{display:none}
+@media (max-width:900px){
+ body.hero #cover{width:330px;max-width:48vw;top:96px}
+ body.hero #cover h1{font-size:44px}
+ body.hero #coverTideCount,body.hero #coverLightCount{font-size:40px}
+ body.hero #mapBox{width:150px;top:96px}
+ body.hero #minimap{width:134px}
+ body.hero #questCard{width:200px}
+}
+body.hero #cover .sub{font-size:16.5px;white-space:nowrap}
