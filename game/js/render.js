@@ -11,6 +11,8 @@
   const vx0 = cam.x - W / cam.scale / 2 - 90, vx1 = cam.x + W / cam.scale / 2 + 90;
   const vy0 = cam.y - H / cam.scale / 2 - 90, vy1 = cam.y + H / cam.scale / 2 + 90;
   const inView = (x, y, m) => x > vx0 - m && x < vx1 + m && y > vy0 - m && y < vy1 + m;
+  const fitsIsland = (x,y,halfW) => { const sx=(x-cam.x)*cam.scale+W/2, sy=(y-cam.y)*cam.scale+H/2; return sx>halfW*cam.scale+10 && sx<W-halfW*cam.scale-10 && sy>34 && sy<H-24; };
+  const fits = (x, y, halfW) => { const sx=(x-cam.x)*cam.scale+W/2, sy=(y-cam.y)*cam.scale+H/2; return sx>halfW*cam.scale+10 && sx<W-halfW*cam.scale-10 && sy>262 && sy<H-24; };
   ctx.strokeStyle = 'rgba(255,255,255,.13)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
   for (let gx = Math.floor(vx0 / 150) * 150; gx < vx1; gx += 150)
     for (let gy = Math.floor(vy0 / 120) * 120; gy < vy1; gy += 120) {
@@ -46,18 +48,14 @@
       ctx.strokeStyle = 'rgba(255,93,93,.9)'; ctx.lineWidth = 4; ctx.setLineDash([10, 9]);
       ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); ctx.setLineDash([]);
     }
-    const mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;
-    if (inView(mx, my, 170) && (!S.cleanCover || s.id === 's2'))
-      D.warnLabel(ctx, mx + (S.cleanCover ? -70 : 0), my + (S.cleanCover ? 118 : -34), open ? '〰 RUTE DANGKAL TERBUKA' : '⛔ SURUT — RUTE TERTUTUP',
-        open ? 'rgba(4,80,66,.88)' : 'rgba(110,52,4,.9)', open ? '#a7f3d0' : '#ffe1b3');
   }
   for (const r of ARU.ROCKS) {
     if (!inView(r.x, r.y, 0)) continue;
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(r.x, r.y + 4, r.s * 1.5, r.s * 0.55, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#66787f'; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.s, r.s * 0.62, 0.4, 0, 7); ctx.fill();
   }
-  for (const p of ARU.WHIRLPOOLS) if (inView(p.x, p.y, 190)) D.whirlpoolDraw(ctx, p, t);
-  for (const r of ARU.REEFS) if (inView(r.x, r.y, 150)) D.reefDraw(ctx, r, t, !S.cleanCover);
+  for (const p of ARU.WHIRLPOOLS) if (inView(p.x, p.y, 190)) D.whirlpoolDraw(ctx, p, t, false);
+  for (const r of ARU.REEFS) if (inView(r.x, r.y, 150)) D.reefDraw(ctx, r, t, false);
   for (const isl of ARU.ISLANDS) {
     if (!inView(isl.x, isl.y, 360)) continue;
     const pts = ARU.blob(isl);
@@ -79,10 +77,19 @@
     ctx.strokeStyle = 'rgba(255,211,77,.85)'; ctx.lineWidth = 3.4; ctx.setLineDash([9, 8]);
     ctx.beginPath(); ctx.arc(dx, dy, 46 + Math.sin(t * 3) * 4, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = '#ffd34d'; ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⚓', dx, dy + 8);
-    D.label(ctx, isl.x, isl.y - isl.r * 0.92, isl.icon + ' ' + isl.name.toUpperCase(), isl.landmark, dark);
+    if (fitsIsland(isl.x, isl.y - isl.r * 0.92, 118)) D.label(ctx, isl.x, isl.y - isl.r * 0.92, isl.icon + ' ' + isl.name.toUpperCase(), isl.landmark, dark);
   }
   for (const L of ARU.LIGHTHOUSES)
     if (inView(L.x, L.y, 260)) D.lighthouseDraw(ctx, L, S.lit.has(L.id), t, dark);
+  for (const s of ARU.SHALLOWS) {
+    const mx=(s.x1+s.x2)/2+(S.cleanCover?-70:0), my=(s.y1+s.y2)/2+(S.cleanCover?118:-34);
+    if ((!S.cleanCover || s.id==='s2') && fits(mx,my,178))
+      D.warnLabel(ctx,mx,my,S.tide.open?'〰 RUTE DANGKAL TERBUKA':'⛔ SURUT — RUTE TERTUTUP',S.tide.open?'rgba(4,80,66,.88)':'rgba(110,52,4,.9)',S.tide.open?'#a7f3d0':'#ffe1b3');
+  }
+  if (!S.cleanCover) {
+    for (const p of ARU.WHIRLPOOLS) if (fits(p.x,p.y-p.r-34,168)) D.warnLabel(ctx,p.x,p.y-p.r-34,'🌀 PUSARAN — WHIRLPOOL!','rgba(49,28,110,.9)','#e9e4ff');
+    for (const r of ARU.REEFS) if (fits(r.x,r.y-r.r-26,128)) D.warnLabel(ctx,r.x,r.y-r.r-26,'⚠ KARANG — REEF!','rgba(143,20,20,.9)','#ffe1e6');
+  }
   if (S.quest && S.quest.stage !== 'offer') {
     const tgt = ARU.islandById(S.quest.stage === 'pickup' ? S.quest.from : S.quest.to);
     ctx.strokeStyle = 'rgba(255,211,77,.9)'; ctx.lineWidth = 4; ctx.setLineDash([14, 11]); ctx.lineDashOffset = -t * 52;

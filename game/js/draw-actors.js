@@ -104,7 +104,7 @@ function reefDraw(ctx, r, t, showLabel = true) {
   if (showLabel) ARU.draw.warnLabel(ctx, r.x, r.y - r.r - 26, '⚠ KARANG — REEF!', 'rgba(143,20,20,.9)', '#ffe1e6');
 }
 /* Pusaran penyedot: spiral berputar + label */
-function whirlpoolDraw(ctx, p, t) {
+function whirlpoolDraw(ctx, p, t, showLabel = true) {
   ctx.save(); ctx.translate(p.x, p.y);
   const g = ctx.createRadialGradient(0, 0, 4, 0, 0, p.r + 26);
   g.addColorStop(0, 'rgba(10,20,70,.85)'); g.addColorStop(0.55, 'rgba(40,60,160,.45)'); g.addColorStop(1, 'rgba(40,60,160,0)');
@@ -118,7 +118,7 @@ function whirlpoolDraw(ctx, p, t) {
   }
   ctx.fillStyle = '#0a1440'; ctx.beginPath(); ctx.ellipse(0, 0, 15, 9, 0, 0, 7); ctx.fill();
   ctx.restore();
-  ARU.draw.warnLabel(ctx, p.x, p.y - p.r - 34, '🌀 PUSARAN — WHIRLPOOL!', 'rgba(49,28,110,.9)', '#e9e4ff');
+  if (showLabel) ARU.draw.warnLabel(ctx, p.x, p.y - p.r - 34, '🌀 PUSARAN — WHIRLPOOL!', 'rgba(49,28,110,.9)', '#e9e4ff');
 }
 /* Kembang api festival (koordinat layar) */
 function fireworksDraw(ctx, fw) {

@@ -2,6 +2,7 @@
   document.body.classList.add('shot');
 'use strict';
 function stage(name) {
+  document.body.dataset.shot = name;
   S.mode = 'sail'; S.cleanCover = name === 'cover';
   if (name === 'cover') { /* hero: perahu+kapten besar, counter, sebelum-sesudah */
     S.zoomMul = 1.28;

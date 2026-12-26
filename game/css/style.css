@@ -219,3 +219,14 @@ body.shot:not(.hero) #questCard button{display:none}
  body.hero #questCard{width:200px}
 }
 body.hero #cover .sub{font-size:16.5px;white-space:nowrap}
+/* v6 polish: no duplicate HUD, readable minimap, clean atlas */
+body.shot .brand{display:none}
+body.hero #hud .pill.mode,body.hero #hud .pill.tide{display:none}
+body.hero #cover{top:16px}
+body.hero #mapBox{width:238px;top:16px;right:16px}
+body.hero #minimap{width:220px}
+body.shot:not(.hero) #mapBox{transform:scale(.72)}
+body[data-shot="atlas"] #hud,body[data-shot="atlas"] #questCard,body[data-shot="atlas"] #mapBox,body[data-shot="atlas"] #toast,body[data-shot="atlas"] #dockHint{display:none}
+body[data-shot="atlas"] #atlas{inset:14px 16px;background:linear-gradient(165deg,#04263afc,#074a63fc)}
+body.shot #mapPos{display:none}
+body[data-shot="atlas"] #atlas{inset:34px 16px}
